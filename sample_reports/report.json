@@ -1,0 +1,134 @@
+{
+  "target": "http://127.0.0.1:5000",
+  "started": "2026-11-27T12:03:57-08:00",
+  "duration_seconds": 0.06,
+  "open_ports": [
+    {
+      "port": 5000,
+      "service": "http-alt",
+      "banner": "HTTP/1.1 200 OK | Server: Werkzeug/3.1.9 Python/3.13.18"
+    }
+  ],
+  "pages_crawled": [
+    "http://127.0.0.1:5000/",
+    "http://127.0.0.1:5000/search?q=mouse",
+    "http://127.0.0.1:5000/product?id=1",
+    "http://127.0.0.1:5000/login",
+    "http://127.0.0.1:5000/go?next=/",
+    "http://127.0.0.1:5000/safe?q=hello"
+  ],
+  "findings": [
+    {
+      "title": "Environment file exposed",
+      "severity": "High",
+      "location": "http://127.0.0.1:5000/.env",
+      "evidence": "HTTP 200 with matching content.",
+      "recommendation": "Remove the file or block access to it in the web server."
+    },
+    {
+      "title": "Password submitted without encryption",
+      "severity": "High",
+      "location": "http://127.0.0.1:5000/login",
+      "evidence": "Password form on http://127.0.0.1:5000/login posts to an http:// URL.",
+      "recommendation": "Submit credentials over HTTPS only."
+    },
+    {
+      "title": "Possible SQL injection (database error)",
+      "severity": "High",
+      "location": "http://127.0.0.1:5000/product [GET parameter 'id']",
+      "evidence": "Adding one quote produced a database error: 'sqlite3.OperationalError'",
+      "recommendation": "Use parameterised queries and hide database errors from users."
+    },
+    {
+      "title": "Reflected cross-site scripting (XSS)",
+      "severity": "High",
+      "location": "http://127.0.0.1:5000/search [GET parameter 'q']",
+      "evidence": "A harmless test tag was returned without HTML encoding.",
+      "recommendation": "Encode output for its HTML context and add a Content-Security-Policy."
+    },
+    {
+      "title": "Cookie 'session' lacks HttpOnly, SameSite",
+      "severity": "Medium",
+      "location": "http://127.0.0.1:5000/",
+      "evidence": "Set on http://127.0.0.1:5000/",
+      "recommendation": "Set the missing cookie attributes."
+    },
+    {
+      "title": "Directory listing enabled",
+      "severity": "Medium",
+      "location": "http://127.0.0.1:5000/backup/",
+      "evidence": "HTTP 200 with matching content.",
+      "recommendation": "Remove the file or block access to it in the web server."
+    },
+    {
+      "title": "Missing security header: Content-Security-Policy",
+      "severity": "Medium",
+      "location": "http://127.0.0.1:5000/",
+      "evidence": "First seen on http://127.0.0.1:5000/",
+      "recommendation": "Define a Content-Security-Policy to limit script sources."
+    },
+    {
+      "title": "Open redirect",
+      "severity": "Medium",
+      "location": "http://127.0.0.1:5000/go [GET parameter 'next']",
+      "evidence": "The server redirected to an external address supplied in the request.",
+      "recommendation": "Allow only relative paths or a fixed list of destinations."
+    },
+    {
+      "title": "POST form without visible CSRF token",
+      "severity": "Medium",
+      "location": "http://127.0.0.1:5000/login",
+      "evidence": "Form on /login has fields: username, password. Heuristic: confirm manually.",
+      "recommendation": "Add a per-session anti-CSRF token and use SameSite cookies."
+    },
+    {
+      "title": "Site served over unencrypted HTTP",
+      "severity": "Medium",
+      "location": "http://127.0.0.1:5000/",
+      "evidence": "The target URL uses http://.",
+      "recommendation": "Serve the site over HTTPS and redirect HTTP."
+    },
+    {
+      "title": "Missing security header: Referrer-Policy",
+      "severity": "Low",
+      "location": "http://127.0.0.1:5000/",
+      "evidence": "First seen on http://127.0.0.1:5000/",
+      "recommendation": "Send Referrer-Policy: strict-origin-when-cross-origin."
+    },
+    {
+      "title": "Missing security header: X-Content-Type-Options",
+      "severity": "Low",
+      "location": "http://127.0.0.1:5000/",
+      "evidence": "First seen on http://127.0.0.1:5000/",
+      "recommendation": "Send X-Content-Type-Options: nosniff."
+    },
+    {
+      "title": "Missing security header: X-Frame-Options",
+      "severity": "Low",
+      "location": "http://127.0.0.1:5000/",
+      "evidence": "First seen on http://127.0.0.1:5000/",
+      "recommendation": "Send X-Frame-Options: DENY, or use CSP frame-ancestors."
+    },
+    {
+      "title": "Server technology disclosed in headers",
+      "severity": "Low",
+      "location": "http://127.0.0.1:5000/",
+      "evidence": "Server: Werkzeug/3.1.9 Python/3.13.18; X-Powered-By: LabFramework/1.0",
+      "recommendation": "Remove version details from response headers."
+    },
+    {
+      "title": "Service version disclosed in banner",
+      "severity": "Low",
+      "location": "127.0.0.1:5000",
+      "evidence": "HTTP/1.1 200 OK | Server: Werkzeug/3.1.9 Python/3.13.18",
+      "recommendation": "Hide version numbers and keep the service patched."
+    }
+  ],
+  "errors": [],
+  "summary": {
+    "High": 4,
+    "Medium": 6,
+    "Low": 5,
+    "Info": 0
+  }
+}
